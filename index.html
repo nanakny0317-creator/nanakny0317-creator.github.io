@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中継ページ</title>
+<style>
+  body { font-family: -apple-system, sans-serif; background: #fff8ec; color: #3d4a3a;
+         margin: 0; padding: 40px 20px; text-align: center; }
+  h1 { font-size: 20px; font-weight: 600; }
+  a.button { display: block; margin: 28px auto; padding: 18px; max-width: 320px;
+             background: #e6f2df; border: 2px solid #8fbf7f; border-radius: 16px;
+             color: #3d4a3a; font-size: 17px; text-decoration: none; }
+  .diag { margin-top: 36px; font-size: 12px; color: #8a9484; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1 id="msg">お部屋へ移動中…</h1>
+<a class="button" id="fallback" href="#">開かない場合はここを押してね</a>
+<div class="diag" id="diag"></div>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var thread = params.get('thread') || hashParams.get('thread');
+    var space = params.get('space') || hashParams.get('space');
+    var dest = null;
+    if (thread && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(thread)) {
+      dest = 'hatch://thread/' + thread;
+    } else if (space && /^[a-z0-9][a-z0-9-]*$/.test(space)) {
+      dest = 'hatch://s/' + space;
+    }
+    document.getElementById('diag').textContent =
+      '受け取ったURLの情報 / pathname: ' + location.pathname +
+      ' / search: ' + (location.search || '(なし)') +
+      ' / hash: ' + (location.hash || '(なし)');
+    if (dest) {
+      var a = document.getElementById('fallback');
+      a.href = dest;
+      setTimeout(function () { window.location.href = dest; }, 300);
+    } else {
+      document.getElementById('msg').textContent = '移動先が指定されていないよ';
+      document.getElementById('fallback').style.display = 'none';
+    }
+  })();
+</script>
+</body>
+</html>
